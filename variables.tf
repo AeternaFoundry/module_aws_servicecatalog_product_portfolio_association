@@ -8,6 +8,10 @@ Optional:
     - accept_language
     - region
     - source_portfolio_id
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
 EOT
 
   type = map(object({
@@ -16,7 +20,19 @@ EOT
     accept_language     = optional(string)
     region              = optional(string)
     source_portfolio_id = optional(string)
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+    }))
   }))
-  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.servicecatalog_product_portfolio_associations : (
+        v.accept_language == null || (contains(["en", "jp", "zh"], v.accept_language))
+      )
+    ])
+    error_message = "must be one of: \"en\", \"jp\", \"zh\""
+  }
 }
 
